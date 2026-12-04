@@ -1,0 +1,110 @@
+# dsh-gongwen-skill
+
+> 公文写作 agent 技能包：范文蒸馏闭环 + GB/T 9704 版式 Word 实时写作。DSH / Claude Code 双宿主。
+
+## 是什么
+
+给 LLM agent（DeepSeek Harness「公文写作」模式、Claude Code 等）装上一套公文写作工作流：
+
+- **蒸馏闭环**：把你的范文拆成「风格卡 / 结构模板 / 句式库 / 高频词表」四件套入库，写作前按文种定点查库，越用越像你单位；
+- **Word 实时写作**：写稿时打开可见的 Word 窗口逐段写出（GB/T 9704 版式），写完停在未保存状态等你核稿；
+- **事实边界硬规则**：不编文号、不造数据、缺什么标【待补】、涉密材料闸门。
+
+11 个技能：gw-distill（蒸馏）、gw-write（起草）、gw-review（核稿）、gw-format（版式）、gw-template、gw-corpus、gw-polish（去 AI 腔）、gw-style、gw-speech（讲话稿）、gw-settings、gw-docx（Word 导出）。
+
+## 安装
+
+### 方式一：DSH（推荐）
+
+```powershell
+# Windows
+.\install.ps1
+# 可选参数：-ProfileName desktop  -Workspace "D:\GongwenWorkspace"
+```
+
+Linux / macOS：
+
+```bash
+bash install.sh --profile default --workspace ~/gongwen
+```
+
+安装脚本只做四件事：复制插件到 DSH profile → 写 config.json → 落盘替换占位符 → 注册 bundle。完成后**重启 DSH**，新建会话选「公文写作」模式。
+
+### 方式二：Claude Code / 其他技能目录宿主
+
+把 `plugin\skills\` 下的 `gw-*` 目录复制进你的技能目录即可（无 DSH 依赖）：
+
+```bash
+cp -r plugin/skills/gw-* ~/.claude/skills/
+```
+
+Python 脚本（md2docx.py 等）需要 Python 3.10+；word_live.ps1 需要 Windows + Word 或 WPS。
+
+## 30 秒流程
+
+```text
+1. 丢范文   范文库\<文种>\ ← 3–5 篇本单位 docx/pdf/md（涉密不出本机）
+2. 蒸馏     「蒸馏这批公文」→ 蒸馏库\<文种>\{风格卡,结构模板,句式库,高频词表}.md + 行号索引
+3. 起草     「写一份汛前检查通知，1000字」→ 提纲确认 → Word 窗口逐段写出 → 核稿清单
+```
+
+蒸馏产物与范文都在本机工作区，不随项目上传（见下）。
+
+## 隐私边界（重要）
+
+| 内容 | 位置 | 是否进仓库 |
+|---|---|---|
+| 技能/脚本/模板/示例（全虚构） | `plugin/`、`examples/`、`workspace-template/` | ✅ 上传 |
+| 你的范文 | `范文库/` | ❌ .gitignore，留本机 |
+| 蒸馏产物（四件套/单篇卡/_raw） | `蒸馏库/` | ❌ .gitignore，留本机 |
+| 成稿与素材 | `成稿/`、`素材库/` | ❌ .gitignore，留本机 |
+
+本机工作区由安装脚本生成，路径写进本机 `config.json`；仓库里只有占位符 `{{WORKSPACE}}`。
+
+## 写作红线（写死在主笔指令里）
+
+1. 用户没提供的数字、文号、人名、会议、政策，一律**不写**，标【待补】；
+2. 引用政策法规必须用户给出来源；
+3. 不编造「领导指出」「会议要求」；
+4. 涉密材料不进联网环境；
+5. 十五种法定文种之外不冒用法定格式；
+6. 成稿正文干净：待核实项只出现在核稿清单，不进 docx。
+
+## 目录结构
+
+```text
+plugin/            DSH preset 包（占位符版，安装时落盘替换）
+  skills/gw-*      11 个技能（同时是通用技能目录形态）
+  scripts/         word_live.ps1 / detect_word_engine.ps1 / md2docx.py /
+                   extract_corpus.py / build_index.py / gw_lint.py
+  presets/gongwen/ preset.yml + agent.cordis.yml（主笔指令）
+  config.example.json
+install.ps1 / install.sh / uninstall.ps1
+workspace-template/   工作区模板（写作档案、总索引模板）
+examples/          端到端虚构示例（01-通知全流程）
+docs/对比分析.md   对标 OpenWrite 与 GitHub 同类项目的差距分析
+```
+
+## 与同类项目的差异
+
+见 [docs/对比分析.md](docs/对比分析.md)。一句话：同类项目强在「文种覆盖广、规则全」，
+本项目强在「**学你**」——蒸馏闭环 + 行号定点读 + Word 可视化写作，是其他项目没有的。
+
+## 路线图
+
+- [x] gw_lint.py：机检 v1 已建成——8 条规则（占位符/涉密/文号/标题句读/层级跳级/重复段/AI 味/个人信息），draft/release 双档，零依赖
+- [ ] 多版式 Word：红头版头 / 会议纪要 / 信函 layout profile
+- [ ] 评测集：虚构样本回归测试（红线规则不得回归）
+- [ ] 行业蒸馏包：应急、组织、政法等垂直四件套
+
+## 致谢
+
+调研并借鉴了 [linhut/gongwen-skill](https://github.com/linhut/gongwen-skill)、
+[dyz-gongwen-skills](https://github.com/dyz-ai-lab/dyz-gongwen-skills)、
+[zhaohui-yang/official-document-drafting](https://github.com/zhaohui-yang/official-document-drafting)、
+[Liuxiangjian-ai/official-document-skill](https://github.com/Liuxiangjian-ai/official-document-skill)、
+[LifelongLazyLearner/qu-ai-wei](https://github.com/LifelongLazyLearner/qu-ai-wei) 的设计。
+
+## 许可
+
+MIT — 见 [LICENSE](LICENSE)。

@@ -1,0 +1,65 @@
+# CHANGELOG
+
+本项目目前处于 **v0.2 发布前整理阶段**，尚未首次公开发布。以下记录整理过程中的变更。
+
+## [0.2.0] - 2026-12-05（整理中，未发布）
+
+### 项目形态
+- 以 `plugin\`（DSH preset 包）+ `plugin\skills\`（通用技能包）双形态开源：
+  同一套技能文件同时服务 DSH 宿主与 Claude Code 等其他宿主。
+- 新增 `install.ps1` / `install.sh` / `uninstall.ps1`：占位符替换式安装，
+  写入 `config.json`，不改动原始技能文件。
+- 新增 `workspace-template\`：工作区模板（写作档案、总索引模板、隐私提示）。
+
+### 技能与脚本（对标 dyz-gongwen-skills 吸收）
+- `gw_lint.py` 升级 v2：P0/P1/P2 三级 + 规则 ID 体系（PLH/SEC/RES/FMT/STR/ELM/STY/EVD/
+  PRV/DUP/BAN/BSL 十二类）；文种感知（标题尾词推断 23 文种，按文种启用规则——
+  报告类查评价证据、请示查结语、通知通报查主送冒号）；【起草说明/核稿清单/改动说明】
+  分界（附属区不跑正文规则）；EVD-001 强评价同句无数字证据即报；姓名遮蔽识别
+  （某/×/＊豁免，职务称谓误报豁免）；`--banned` 本单位禁用词表、`--allow` 制度白名单、
+  `--checks` 类别过滤、`--json` 机器可读输出。
+- `build_index.py` 新增 `--baseline`：从蒸馏库统计篇幅/句长/强制词密度 P10–P90，
+  生成 `baseline.json`；`gw_lint.py --baseline` 对照提示（BSL-001 篇幅、BSL-002 句长、
+  STY-002 强制词阈值改用本单位 P90）——基线来自用户自己的语料。
+  原文语料缺失时自动降级：从各文种 `风格卡.md` 提取「平均字数 / 单句约 N—M 字」
+  生成粗粒度基线（`source_mode: 风格卡引导`），提示往目录补原文后重跑。
+- `gw-review` 新增第八查：越权行文 / 承诺可兑现 / 表态用词原样（同意/原则同意/暂缓
+  不升格降格）/ 方案对台账。
+- `gw-write` 新增：标题三套方案（标准式/简式/带限定式）、篇幅预算（讲话稿 ≈200 字/分钟、
+  部署综合 ≤5000 字、专项 ≤4000 字）。
+- `gw-distill` 新增第五节「成对蒸馏」：原稿 + 领导改后稿 → 改稿偏好卡（删了什么/加了什么/
+  句式怎么改/结构怎么调/语气变化），只记重复 ≥2 次的规律。
+- persona 更新：机检硬闸描述对齐 v2（P0/P1/P2、--baseline/--banned）；【待核实】不进正文，
+  只进核稿清单；成稿后读改稿偏好卡自查。
+
+### 示例
+- 新增 `examples/02-AI稿体检/`：病文（13 类毛病全埋）→ 真实机检报告 → 修后稿逐条对照。
+  修后稿 release 复检 P0/P1 清零（掩码占位为示例约定）。
+
+### 修复（机检自测中发现）
+- `（2026）5号` 被四级序号正则误判跳级 → 序号限 1–2 位数字。
+- 「主要负责同志」被实名检测误报 → 职务称谓词豁免。
+- 核稿清单里的【待核实】在 release 态被误报残留 → 待核实属正常交付形态，仅正文区报 PLH-002。
+- FMT-001 发文字号改为只扫正文区，附属区教学引用不误伤。
+
+### 文档
+- README 重写：对比同类项目、两大差异化能力（蒸馏闭环 / Word 实时写作）、
+  三种安装方式、技能地图、路线图。
+- 新增 `docs\对比分析.md`：对标 OpenWrite 与 GitHub 同类项目的差距分析。
+- 新增 `examples\01-通知全流程\`：蒸馏 → 起草 → Word 写出的端到端虚构示例。
+- 新增 `llms.txt`、`CONTRIBUTING.md`。
+
+### 隐私
+- `.gitignore` 覆盖范文库正文、蒸馏产物、成稿、素材、成稿 docx。
+- 全仓占位符化：`{{WORKSPACE}}` / `{{DSH_HOME}}` / `{{OUTPUT_DIR}}`，
+  无任何真实单位名、文号、人名、路径。
+
+## [0.1.0] - 2026-12-04（本机私有版）
+
+- dsh-gongwen-preset 首个可用版本：preset + 11 技能 + 蒸馏/起草工作流。
+- gw-docx：Word COM 实时逐段写入（GB/T 9704 版式）+ 静默导出双模式。
+- word_live.ps1 / detect_word_engine.ps1 / md2docx.py / extract_corpus.py / build_index.py。
+- 每日维护定时任务。
+
+[0.2.0]: https://github.com/YOUR-NAME/dsh-gongwen-skill/releases/tag/v0.2.0
+[0.1.0]: https://github.com/YOUR-NAME/dsh-gongwen-skill/releases/tag/v0.1.0

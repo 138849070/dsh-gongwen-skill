@@ -1,0 +1,9 @@
+{
+  "name": "dsh-gongwen-skill",
+  "version": "0.2.0",
+  "private": true,
+  "description": "公文写作与范文蒸馏的 DSH agent preset（开源发布版）",
+  "scripts": {
+    "install:dsh": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./install.ps1"
+  }
+}

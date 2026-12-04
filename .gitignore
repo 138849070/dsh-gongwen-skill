@@ -1,0 +1,31 @@
+# 本地安装生成的配置，包含机器相关路径，勿提交
+plugin/config.json
+
+# Python
+__pycache__/
+*.pyc
+
+# 测试产物
+*.docx
+*.word.json
+_word_live_test*
+
+# Node
+node_modules/
+
+# 任何意外带进来的用户数据，一律不入库
+# （蒸馏数据/范文原文/素材收集/统计基线全部留在工作区，永远不进仓库）
+范文库/*
+!范文库/README.md
+素材库/*
+!素材库/README.md
+蒸馏库/*
+!蒸馏库/README.md
+workspace-template/**/范文库/*
+!workspace-template/**/范文库/README.md
+baseline.json
+*.doc
+*.pdf
+
+# 自检脚本自带关键词表，不入库
+check_privacy.ps1

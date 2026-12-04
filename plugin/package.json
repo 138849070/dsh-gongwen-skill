@@ -1,0 +1,28 @@
+{
+  "name": "dsh-gongwen-skill-plugin",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "公文写作与范文蒸馏的 DSH agent preset 插件包",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "presets",
+    "skills",
+    "scripts",
+    "cordis.patch.yml",
+    "config.example.json"
+  ],
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
