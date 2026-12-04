@@ -38,7 +38,7 @@
 Windows：
 
 ```powershell
-git clone https://github.com/<你的用户名>/dsh-gongwen-skill.git
+git clone https://github.com/138849070/dsh-gongwen-skill.git
 cd dsh-gongwen-skill
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
