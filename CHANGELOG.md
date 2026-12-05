@@ -70,5 +70,6 @@
 - word_live.ps1 / detect_word_engine.ps1 / md2docx.py / extract_corpus.py / build_index.py。
 - 每日维护定时任务。
 
-[0.2.0]: https://github.com/YOUR-NAME/dsh-gongwen-skill/releases/tag/v0.2.0
-[0.1.0]: https://github.com/YOUR-NAME/dsh-gongwen-skill/releases/tag/v0.1.0
+[0.2.1]: https://github.com/138849070/dsh-gongwen-skill/releases/tag/v0.2.1
+[0.2.0]: https://github.com/138849070/dsh-gongwen-skill/releases/tag/v0.2.0
+[0.1.0]: https://github.com/138849070/dsh-gongwen-skill/releases/tag/v0.1.0
