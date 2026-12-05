@@ -126,8 +126,9 @@ DOC_TYPES = (
 TITLE_SUFFIX = (
     ("调研报告", "调研报告"), ("调查报告", "调研报告"), ("汇报材料", "汇报材料"),
     ("实施方案", "实施方案"), ("工作方案", "实施方案"), ("工作要点", "工作要点"),
-    ("工作总结", "总结"), ("讲话稿", "讲话稿"), ("会议纪要", "纪要"),
-    ("发言", "讲话稿"), ("致辞", "讲话稿"), ("讲话", "讲话稿"),
+    ("工作总结", "总结"), ("讲话稿", "讲话稿"), ("讲课稿", "讲话稿"),
+    ("主持词", "讲话稿"), ("会议纪要", "纪要"),
+    ("发言", "讲话稿"), ("致辞", "讲话稿"), ("讲话", "讲话稿"), ("讲课", "讲话稿"),
     ("请示", "请示"), ("报告", "报告"), ("通知", "通知"), ("通报", "通报"),
     ("通告", "通告"), ("公告", "公告"), ("公报", "公报"), ("批复", "批复"),
     ("意见", "意见"), ("决定", "决定"), ("决议", "决议"), ("命令", "命令"),
@@ -214,17 +215,33 @@ def sentence_lengths(paras):
 
 
 def parse_doc_type(text, explicit):
-    """返回 (doc_type, source)。explicit 非空优先；否则按第一个标题行尾词推断。"""
+    """返回 (doc_type, source)。explicit 非空优先；否则按标题、副标题尾词推断。"""
     if explicit:
         return (explicit if explicit in DOC_TYPES else "其他"), "参数"
+    heads = []
+    in_comment = False
     for raw in text.splitlines():
-        s = re.sub(r"^\s*#{1,6}\s*", "", raw.strip())
+        s = raw.strip()
+        if in_comment:
+            if "-->" in s:
+                in_comment = False
+            continue
+        if s.startswith("<!--"):
+            if "-->" not in s:
+                in_comment = True
+            continue
+        s = re.sub(r"^\s*#{1,6}\s*", "", s)
         if not s:
             continue
+        heads.append(s)
+        if len(heads) >= 3:
+            break
+    for i, s in enumerate(heads):
+        if i > 0 and not s.startswith(("——", "—", "--")):
+            break  # 第一行没命中时，只继续看副标题行，避免正文误判
         for suf, dt in TITLE_SUFFIX:
             if s.endswith(suf):
                 return dt, "标题推断"
-        break  # 只看第一个非空行
     return "其他", "默认"
 
 

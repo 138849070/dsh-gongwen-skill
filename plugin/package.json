@@ -1,6 +1,6 @@
 {
   "name": "dsh-gongwen-skill-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "公文写作与范文蒸馏的 DSH agent preset 插件包",
