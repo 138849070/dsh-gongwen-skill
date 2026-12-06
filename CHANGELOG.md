@@ -1,6 +1,13 @@
 # CHANGELOG
 
-本项目当前 **v0.2.1**。以下记录版本变更。
+本项目当前 **v0.2.2**。以下记录版本变更。
+
+## [0.2.2] - 2026-12-06
+
+### 修复
+- `plugin/skills/gw-distill/SKILL.md`、`plugin/skills/gw-write/SKILL.md`：移除 UTF-8 BOM，避免严格 frontmatter 解析失败。
+- `plugin/skills/gw-distill/SKILL.md`：第六节补充运行 `scripts/build_index.py` 重建文种 `_目录.md` 的提醒，并说明 `--baseline` 用法。
+- `workspace-template/使用说明.md`：脚本清单补齐 `build_index.py`、`gw_lint.py`、`detect_word_engine.ps1`。
 
 ## [0.2.1] - 2026-12-05
 

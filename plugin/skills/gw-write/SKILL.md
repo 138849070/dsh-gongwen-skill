@@ -1,4 +1,4 @@
-﻿---
+---
 name: gw-write
 description: 起草法定公文：先判断文种和行文关系，再查风格库、搭提纲、写正文、做核稿。Use when the user says 写通知、写请示、写报告、起草公文、帮我写个函、拟一份纪要, or gives a writing task with 文种.
 ---
