@@ -100,11 +100,13 @@ description: 公文审稿与核稿：查文种、行文关系、标题、主送�
 
 模型自查之后、评分之前，先让脚本过一遍可机械判定的规则（模型会漏，脚本不会）：
 
-```bash
-python plugin/scripts/gw_lint.py 成稿.md                                  # 按标题推断文种，起草态
-python plugin/scripts/gw_lint.py 成稿.md --mode release                    # 定稿态：占位符升 P1
-python plugin/scripts/gw_lint.py 成稿.md --doc-type 通知 --baseline baseline.json
-python plugin/scripts/gw_lint.py 成稿.md --banned 本单位禁用词.md --allow BAN-001,PRV-001
+```powershell
+$py = "{{DSH_HOME}}\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe"
+$lint = "{{PLUGIN_DIR}}\scripts\gw_lint.py"
+& $py $lint 成稿.md                                  # 按标题推断文种，起草态
+& $py $lint 成稿.md --mode release                    # 定稿态：占位符升 P1
+& $py $lint 成稿.md --doc-type 通知 --baseline baseline.json
+& $py $lint 成稿.md --banned 本单位禁用词.md --allow BAN-001,PRV-001
 ```
 
 - 三级分级：**P0**（保密、隐私、正文残留 AI 自述/免责声明）必须处理完才能给「可发」；**P1**（格式/要素/文种/禁用词/评价无据）逐条人工复核；**P2**（AI 腔、基线偏离、慎用词）可保留可改。
