@@ -25,7 +25,7 @@
     "version": 1, "source": "蒸馏库路径", "generated": "ISO 时间",
     "groups": {"文种名": {"n": 篇数, "low_sample": true|false,
                           "chars": {"p10": x, "p50": x, "p90": x},
-                          "sent_len": {"p10": x, "{}p90": x},
+                          "sent_len": {"p10": x, "p90": x},
                           "force_per_1000": {"p90": x}}},
     "all": {...同结构, n 合计}
   }

@@ -1,6 +1,13 @@
 # CHANGELOG
 
-本项目当前 **v0.2.3**。以下记录版本变更。
+本项目当前 **v0.2.4**。以下记录版本变更。
+
+## [0.2.4] - 2026-12-08
+
+### 修复
+- `plugin/scripts/build_index.py`：修正基线 JSON 结构注释中 `sent_len.p90` 的键名笔误（`{}p90` → `p90`）。
+- `plugin/skills/gw-distill/SKILL.md`：批量提取与目录重建命令统一指向安装后的 `{{PLUGIN_DIR}}\scripts`，避免在用户工作区按相对路径找不到脚本。
+- `plugin/skills/gw-review/SKILL.md`：`--baseline` 示例改为 `{{WORKSPACE}}\蒸馏库\baseline.json`，与实际蒸馏库路径一致。
 
 ## [0.2.3] - 2026-12-07
 

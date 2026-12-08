@@ -105,12 +105,12 @@ $py = "{{DSH_HOME}}\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.
 $lint = "{{PLUGIN_DIR}}\scripts\gw_lint.py"
 & $py $lint 成稿.md                                  # 按标题推断文种，起草态
 & $py $lint 成稿.md --mode release                    # 定稿态：占位符升 P1
-& $py $lint 成稿.md --doc-type 通知 --baseline baseline.json
+& $py $lint 成稿.md --doc-type 通知 --baseline "{{WORKSPACE}}\蒸馏库\baseline.json"
 & $py $lint 成稿.md --banned 本单位禁用词.md --allow BAN-001,PRV-001
 ```
 
 - 三级分级：**P0**（保密、隐私、正文残留 AI 自述/免责声明）必须处理完才能给「可发」；**P1**（格式/要素/文种/禁用词/评价无据）逐条人工复核；**P2**（AI 腔、基线偏离、慎用词）可保留可改。
-- `--baseline baseline.json` 由 `build_index.py --baseline` 从本单位蒸馏库生成，对照篇幅/均句长/强制词密度；没有基线就省略该参数。
+- `--baseline "{{WORKSPACE}}\蒸馏库\baseline.json"` 由 `build_index.py --baseline` 从本单位蒸馏库生成，对照篇幅/均句长/强制词密度；没有基线就省略该参数。
 - `--banned` 词表格式：每行「词 [禁用|慎用] [建议替换]」；`--allow` 是制度白名单（如单位规定可用方括号文号），命中降为 P2 并注明「按本单位制度保留」。
 - 脚本零依赖（Python 3.10+），没装 Python 时跳过本步并在结论里注明「未经机检」。
 - release 模式抓出「XX市 / 0XX- 电话 / 【待补】残留」属预期——对外发布稿里不允许有这些。

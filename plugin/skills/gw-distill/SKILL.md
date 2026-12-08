@@ -266,7 +266,15 @@ description: 批量蒸馏公文范文：拆标题、开头、结构、句式、�
 
 同时在 `蒸馏库\蒸馏进度.md` 追加一行：批次、文件数、完成时间、失败文件、备注。
 
-更新完总索引和进度后，运行 `scripts\build_index.py` 重建 `蒸馏库\<文种>\_目录.md`，并抽查目录行号是否与实际标题一致；需要同时更新基线时加 `--baseline 蒸馏库\baseline.json`。
+更新完总索引和进度后，用 DSH 自带 Python 运行：
+
+```powershell
+& "{{DSH_HOME}}\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" `
+  "{{PLUGIN_DIR}}\scripts\build_index.py" `
+  --root "{{WORKSPACE}}\蒸馏库"
+```
+
+重建 `蒸馏库\<文种>\_目录.md`，并抽查目录行号是否与实际标题一致；需要同时更新基线时加 `--baseline "{{WORKSPACE}}\蒸馏库\baseline.json"`。
 
 ## 七、质量检查
 

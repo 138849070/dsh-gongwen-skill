@@ -1,6 +1,6 @@
 {
   "name": "dsh-gongwen-skill",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "公文写作与范文蒸馏的 DSH agent preset（开源发布版）",
   "scripts": {
