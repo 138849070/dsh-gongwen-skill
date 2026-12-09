@@ -50,9 +50,12 @@ SPLIT_SENT = re.compile(r"[。！？；]")
 
 def workspace_root() -> str:
     root = os.environ.get("GONGWEN_WORKSPACE")
-    if not root:
-        root = os.path.join(os.path.expanduser("~"), "Documents", "公文写作")
-    return root
+    if root:
+        return root
+    cwd = os.getcwd()
+    if os.path.isdir(os.path.join(cwd, "蒸馏库")):
+        return cwd
+    return os.path.join(os.path.expanduser("~"), "Documents", "公文写作")
 
 
 def scan(path):

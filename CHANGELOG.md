@@ -1,6 +1,13 @@
 # CHANGELOG
 
-本项目当前 **v0.2.4**。以下记录版本变更。
+本项目当前 **v0.2.5**。以下记录版本变更。
+
+## [0.2.5] - 2026-12-09
+
+### 修复
+- `plugin/scripts/build_index.py`：`workspace_root()` 增加当前目录检测；未设置 `GONGWEN_WORKSPACE` 时，若当前目录下存在 `蒸馏库` 则直接使用该目录，避免默认落到 `~/Documents/公文写作`。
+- `plugin/skills/gw-corpus/SKILL.md`、`plugin/skills/gw-write/SKILL.md`：生成 `_目录.md` 的命令改为 `{{PLUGIN_DIR}}\scripts\build_index.py`，避免用户工作区没有 `scripts` 目录时执行失败。
+- `plugin/skills/gw-polish/SKILL.md`：修正重复的「三、改稿步骤」并顺延后续章节编号，同时统一「待核实」占位写法。
 
 ## [0.2.4] - 2026-12-08
 

@@ -1,4 +1,4 @@
-﻿---
+---
 name: gw-corpus
 description: 在范文库和蒸馏库中检索原文、段落、句式、文种和主题，返回准确出处。Use when the user asks 找一篇范文、有没有关于……的通知、查一下原句、引用哪篇, or needs source material before writing.
 ---
@@ -15,7 +15,7 @@ description: 在范文库和蒸馏库中检索原文、段落、句式、文种�
 
 ## 二、检索方式
 
-0. **先读 `蒸馏库\<文种>\_目录.md`**：这是章节行号索引。四件套合计可能 5000+ 行、300KB+，整篇 read 不可行；拿到行号后用 offset/limit 定点读 2—4 段即可。没有 `_目录.md` 就先跑 `scripts\build_index.py`。
+0. **先读 `蒸馏库\<文种>\_目录.md`**：这是章节行号索引。四件套合计可能 5000+ 行、300KB+，整篇 read 不可行；拿到行号后用 offset/limit 定点读 2—4 段即可。没有 `_目录.md` 就先跑 `{{PLUGIN_DIR}}\scripts\build_index.py`（用 DSH 自带 Python 运行）。
 1. 先读 `蒸馏库\总索引.md`，看有哪些文种和样本。
 2. 按需求选检索维度：
    - 文种：通知、请示、报告、函、纪要……
