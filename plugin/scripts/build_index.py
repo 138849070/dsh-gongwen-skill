@@ -338,10 +338,11 @@ def main():
         groups = data.get("groups", {})
         print(f"OK {args.baseline}  ({len(groups)} 个文种基线组；all={'yes' if 'all' in data else 'no'})")
         for g, st in sorted(groups.items()):
-            sql = st["sent_len"]
+            sql = st.get("sent_len")
+            sent_txt = f"{sql['p10']:g}–{sql['p90']:g}" if sql else "-"
             print(f"    {g}: n={st['n']} low_sample={st['low_sample']} "
                   f"chars {st['chars']['p10']:g}–{st['chars']['p90']:g} "
-                  f"句长 {sql['p10']:g}–{sql['p90']:g}")
+                  f"句长 {sent_txt}")
     return 0
 
 
