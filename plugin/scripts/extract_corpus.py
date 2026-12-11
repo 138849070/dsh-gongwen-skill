@@ -3,7 +3,7 @@
 
 支持 .docx / .txt / .md / .pdf；.doc 请先另存为 .docx。
 用法：
-  python extract_corpus.py --source "D:\\公文写作\\范文库" --out "D:\\公文写作\\蒸馏库"
+  python extract_corpus.py --source "<WORKSPACE>\\范文库" --out "<WORKSPACE>\\蒸馏库"
 
 默认路径优先读环境变量 GONGWEN_WORKSPACE（安装脚本会写入），
 没有时回退到 ~/Documents/公文写作。
@@ -24,9 +24,12 @@ SUPPORTED = {".docx", ".txt", ".md", ".pdf"}
 
 def workspace_root() -> Path:
     root = os.environ.get("GONGWEN_WORKSPACE")
-    if not root:
-        root = os.path.join(os.path.expanduser("~"), "Documents", "公文写作")
-    return Path(root)
+    if root:
+        return Path(root)
+    cwd = Path.cwd()
+    if (cwd / "范文库").is_dir() or (cwd / "蒸馏库").is_dir():
+        return cwd
+    return Path(os.path.join(os.path.expanduser("~"), "Documents", "公文写作"))
 
 
 def read_text(path: Path) -> str:

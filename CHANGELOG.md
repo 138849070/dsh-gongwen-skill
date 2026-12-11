@@ -1,6 +1,17 @@
 # CHANGELOG
 
-本项目当前 **v0.2.6**。以下记录版本变更。
+本项目当前 **v0.2.7**。以下记录版本变更。
+
+## [0.2.7] - 2026-12-11
+
+### 修复
+- `plugin/scripts/extract_corpus.py`：`workspace_root()` 增加当前目录检测；未设置 `GONGWEN_WORKSPACE` 时，若当前目录下存在 `范文库` 或 `蒸馏库` 则直接使用该目录，避免默认落到 `~/Documents/公文写作`。
+
+### 文档
+- `workspace-template/使用说明.md`：补充脚本工作区自动识别说明。
+
+### 安全
+- `plugin/config.example.json`、`plugin/scripts/*.py`：示例路径统一改为 `<WORKSPACE>`、`<DSH_HOME>` 占位符。
 
 ## [0.2.6] - 2026-12-10
 

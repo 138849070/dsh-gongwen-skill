@@ -3,12 +3,12 @@
 """为蒸馏库每个文种目录生成 _目录.md，并可选产出语料基线 baseline.json。
 
 一、目录索引（默认行为）
-  python build_index.py --root "D:\\公文写作\\蒸馏库"
+  python build_index.py --root "<WORKSPACE>\\蒸馏库"
   列出四件套（风格卡/结构模板/句式库/高频词表）的章节与行号，
   供模型按需定点读取，不整篇加载。
 
 二、语料基线（--baseline）
-  python build_index.py --root "D:\\公文写作\\蒸馏库" --baseline baseline.json
+  python build_index.py --root "<WORKSPACE>\\蒸馏库" --baseline baseline.json
   从蒸馏库语料统计每个文种的篇幅、均句长、强制词密度分布，生成基线文件，
   供 gw_lint.py --baseline 做 BSL/STY 检查时对照。
 
