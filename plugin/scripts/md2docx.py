@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """把公文纯文本转换成符合 GB/T 9704-2012 基本版式的 .docx。
 
@@ -8,6 +8,8 @@
 
 识别规则：
   - 第一行非空文本，或 --title，作为标题（二号小标宋、居中）
+  - 显式 --title 与正文首行标题相同时自动跳过首行，避免标题重复
+  - Markdown 标题标记 `#` 到 `######` 会被去掉
   - `一、` 开头 -> 一级标题（三号黑体）
   - `（一）` 开头 -> 二级标题（三号楷体_GB2312）
   - `1.` / `1、` 开头 -> 三级标题（三号仿宋_GB2312 加粗）
@@ -154,7 +156,12 @@ def convert(src: Path, out: Path, title: str | None, recipient: str | None,
         raise ValueError("输入文件没有正文内容")
 
     idx = 0
-    if title is None:
+    if title is not None and cleaned:
+        # 显式 --title 且正文首行也是同一标题时，跳过首行，避免标题重复。
+        first_text = re.sub(r"^#{1,6}\s+", "", cleaned[0]).strip()
+        if first_text == title.strip():
+            idx = 1
+    elif title is None:
         first = cleaned[0]
         if first.startswith("# "):
             title = first[2:].strip()
@@ -182,10 +189,8 @@ def convert(src: Path, out: Path, title: str | None, recipient: str | None,
     body_date = date
 
     for s in cleaned[idx:]:
-        if s.startswith("# "):
-            s = s[2:].strip()
-        if s.startswith("## "):
-            s = s[3:].strip()
+        # 统一去掉 Markdown 标题标记，支持 # 到 ######，避免 ### 原样进入正文。
+        s = re.sub(r"^#{1,6}\s+", "", s).strip()
         # 结构标记
         if re.match(r"^主送(机关)?[：:]", s):
             val = re.sub(r"^主送(机关)?[：:]\s*", "", s)
