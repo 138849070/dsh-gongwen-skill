@@ -163,8 +163,9 @@ def convert(src: Path, out: Path, title: str | None, recipient: str | None,
             idx = 1
     elif title is None:
         first = cleaned[0]
-        if first.startswith("# "):
-            title = first[2:].strip()
+        heading = re.match(r"^#{1,6}\s+(.*)$", first)
+        if heading:
+            title = heading.group(1).strip()
             idx = 1
         elif not re.match(r"^(主送|主送机关|落款|日期)[：:]", first):
             title = first
