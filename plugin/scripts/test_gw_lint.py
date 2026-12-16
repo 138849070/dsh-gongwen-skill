@@ -75,6 +75,40 @@ class GwLintRegressionTests(unittest.TestCase):
         self.assertFalse(any(i["id"] == "FMT-003" for i in draft["issues"]))
         self.assertTrue(any(i["id"] == "FMT-003" for i in release["issues"]))
 
+    def test_structure_level_jump_is_reported(self):
+        ordered = [(1, "一、总体要求"), (2, "（一）主要任务"),
+                   (3, "1. 工作措施"), (4, "（1）具体安排")]
+        jumped = [(1, "一、总体要求"), (2, "1. 工作措施")]
+        self.assertEqual(gw_lint.rule_structure(ordered), [])
+        self.assertEqual([(i.id, i.level, i.line) for i in gw_lint.rule_structure(jumped)],
+                         [("STR-001", "P1", 2)])
+
+    def test_element_missing_recipient_colon_and_date(self):
+        lines = [(1, "关于开展安全生产检查的通知"), (2, "各有关单位"), (3, "请报送材料。")]
+        issues = gw_lint.rule_elements(lines, "通知")
+        self.assertEqual([(i.id, i.level) for i in issues],
+                         [("ELM-001", "P1"), ("ELM-003", "P2")])
+
+    def test_qingshi_ending_required_and_date_accepted(self):
+        lines = [(1, "关于申请经费的请示"), (2, "市财政局："), (3, "请拨付经费。"),
+                 (4, "2026年12月16日")]
+        self.assertEqual([i.id for i in gw_lint.rule_elements(lines, "请示")], ["ELM-002"])
+        self.assertEqual(gw_lint.rule_elements(lines + [(5, "妥否，请批示。")], "请示"), [])
+
+    def test_mobile_requires_digit_boundaries(self):
+        hit = gw_lint.rule_privacy([(1, "联系电话：" + "139" + "0000" + "0000")])
+        long_number = gw_lint.rule_privacy([(1, "订单号：1380013800012")])
+        self.assertEqual([(i.id, i.level) for i in hit], [("PRV-001", "P1")])
+        self.assertEqual(long_number, [])
+
+    def test_id_card_is_prv002_not_mobile(self):
+        issues = gw_lint.rule_privacy([(1, "身份证号：110101199001011234")])
+        self.assertEqual([(i.id, i.level) for i in issues], [("PRV-002", "P0")])
+
+    def test_privacy_suspected_name(self):
+        issues = gw_lint.rule_privacy([(1, "联系人：" + "张三" + "，请于今日报送。")])
+        self.assertEqual([(i.id, i.level) for i in issues], [("PRV-003", "P2")])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -90,7 +90,8 @@ LEVELS = [(L1, 1), (L2, 2), (L3, 3), (L4, 4)]
 PLACEHOLDER_DRAFT = re.compile(r"【待补[：:]?[^】]{0,30}】|【待核实[：:]?[^】]{0,30}】")
 PLACEHOLDER_RELEASE = re.compile(r"XX[市区县局校中心司]|0XX[-—]|〔20[xX][xX]〕|某某单位")
 
-MOBILE = re.compile(r"1[3-9]\d{9}")
+# 前后不能紧邻数字：否则 18 位身份证号里的 11 位片段会被抢先判成手机号
+MOBILE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
 ID_CARD = re.compile(r"\b\d{17}[\dXx]\b")
 
 ORG_SUFFIX = re.compile(
