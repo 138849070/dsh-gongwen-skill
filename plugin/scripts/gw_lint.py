@@ -316,10 +316,12 @@ def rule_secret(full_text):
             out.append(Issue("SEC-001", "P0", "secret", i,
                              "疑似涉密标记（机密/秘密/绝密）。涉密材料禁止进入联网环境",
                              m.group(0), "停止处理该文件，咨询本单位保密部门", "保密先于生成"))
-        elif INNER_MARK.search(line):
-            out.append(Issue("SEC-002", "P0", "secret", i,
-                             "材料带「内部资料/工作秘密」类标识，须先确认可否处理",
-                             m.group(0), "确认非涉密后再继续，或移入内网处理", "保密先于生成"))
+        else:
+            m = INNER_MARK.search(line)
+            if m:
+                out.append(Issue("SEC-002", "P0", "secret", i,
+                                 "材料带「内部资料/工作秘密」类标识，须先确认可否处理",
+                                 m.group(0), "确认非涉密后再继续，或移入内网处理", "保密先于生成"))
     return out
 
 
@@ -513,7 +515,7 @@ def rule_privacy(body_lines):
             out.append(Issue("PRV-001", "P1", "privacy", no,
                              "疑似手机号，确认是否应脱敏（工作联系手机可保留，归档稿建议打码）",
                              raw.strip()[:50], "138****0000 式遮蔽或确认可保留", ""))
-        elif ID_CARD.search(raw):
+        if ID_CARD.search(raw):
             out.append(Issue("PRV-002", "P0", "privacy", no,
                              "疑似身份证号，必须脱敏", raw.strip()[:50],
                              "删除或只留前 3 后 2 位", "个人信息保护"))

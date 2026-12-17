@@ -109,6 +109,24 @@ class GwLintRegressionTests(unittest.TestCase):
         issues = gw_lint.rule_privacy([(1, "联系人：" + "张三" + "，请于今日报送。")])
         self.assertEqual([(i.id, i.level) for i in issues], [("PRV-003", "P2")])
 
+    def test_secret_marks_are_reported_without_crash(self):
+        issues = gw_lint.rule_secret("机密★\n内部资料\n保密纪律")
+        self.assertEqual([(i.id, i.level, i.line) for i in issues],
+                         [("SEC-001", "P0", 1), ("SEC-002", "P0", 2)])
+
+    def test_mobile_and_id_card_same_line_report_both(self):
+        line = "联系电话：" + "139" + "0000" + "0000" + "，身份证号：110101199001011234"
+        issues = gw_lint.rule_privacy([(1, line)])
+        self.assertEqual([(i.id, i.level) for i in issues],
+                         [("PRV-001", "P1"), ("PRV-002", "P0")])
+
+    def test_doc_number_half_brackets_and_heading_period_are_fmt001_002(self):
+        text = "关于开展安全生产检查的通知\n\n请按（2026）12号文件执行。\n\n一、总体要求。\n"
+        result = gw_lint.lint(text, make_args(checks="fmt"))
+        self.assertEqual([i["id"] for i in result["issues"]], ["FMT-001", "FMT-002"])
+        good = "关于开展安全生产检查的通知\n\n请按〔2026〕12号文件执行。\n\n一、总体要求\n"
+        self.assertEqual(gw_lint.lint(good, make_args(checks="fmt"))["issues"], [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

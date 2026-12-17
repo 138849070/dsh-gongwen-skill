@@ -1,6 +1,15 @@
 # CHANGELOG
 
-本项目当前 **v0.2.12**。以下记录版本变更。
+本项目当前 **v0.2.13**。以下记录版本变更。
+
+## [0.2.13] - 2026-12-17
+
+### 修复
+- `plugin/scripts/gw_lint.py`：`rule_secret` 命中「内部资料/工作秘密」类 `SEC-002` 标记时补上匹配对象赋值，修复 `m.group(0)` 的 AttributeError 崩溃。
+- `plugin/scripts/gw_lint.py`：`rule_privacy` 去掉手机号与身份证号之间的 `elif` 短路，同一行同时出现手机号和身份证号时同时报 `PRV-001` 与 `PRV-002`。
+
+### 测试
+- `plugin/scripts/test_gw_lint.py`：新增 3 个用例（13→16 个），覆盖 `SEC-001`/`SEC-002`、手机号与身份证号同处一行、`FMT-001`/`FMT-002` 圆括号发文字号与标题尾句读。
 
 ## [0.2.12] - 2026-12-16
 
