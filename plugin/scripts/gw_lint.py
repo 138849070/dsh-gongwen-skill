@@ -347,8 +347,7 @@ def rule_residue(body_lines):
 
 
 def rule_format(body_text, full_text, mode):
-    """FMT-001 发文字号（只查正文区，附属区的教学引用不算）
-    / FMT-002 标题句读 / FMT-003 半角标点。"""
+    """FMT-001 发文字号 / FMT-002 标题句读 / FMT-003 半角标点：只查正文区。"""
     out = []
     m = DOC_NUMBER_HALF.search(body_text)
     if m:
@@ -356,7 +355,7 @@ def rule_format(body_text, full_text, mode):
                          "发文字号应用六角括号：〔2026〕12号（全角〔〕）",
                          m.group(0), "改为〔年份〕序号", "GB/T 9704-2012"))
     in_fence = False
-    for i, line in enumerate(full_text.splitlines(), 1):
+    for i, line in enumerate(body_text.splitlines(), 1):
         s = line.strip()
         if s.startswith("```"):
             in_fence = not in_fence
@@ -387,7 +386,7 @@ def rule_format(body_text, full_text, mode):
                              "GB/T 9704-2012；秘书工作《公文写作中标点，用对了吗》"))
         # rest 含句读 = 标题与正文接排段（列举收口），合法不报
     if mode == "release":
-        for i, line in enumerate(full_text.splitlines(), 1):
+        for i, line in enumerate(body_text.splitlines(), 1):
             s = line.strip()
             if s.startswith(("```", ">", "|", "- [", "* [")) or ASCII_RUN.search(s):
                 continue

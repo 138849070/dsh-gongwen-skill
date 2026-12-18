@@ -127,6 +127,14 @@ class GwLintRegressionTests(unittest.TestCase):
         good = "关于开展安全生产检查的通知\n\n请按〔2026〕12号文件执行。\n\n一、总体要求\n"
         self.assertEqual(gw_lint.lint(good, make_args(checks="fmt"))["issues"], [])
 
+    def test_format_rules_only_check_body_not_draft_notes(self):
+        text = (
+            "关于开展安全生产检查的通知\n\n正文干净。\n\n起草说明\n\n"
+            "一、示例标题。\n请对照模板,逐项填报。"
+        )
+        result = gw_lint.lint(text, make_args(checks="fmt", mode="release"))
+        self.assertEqual(result["issues"], [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
