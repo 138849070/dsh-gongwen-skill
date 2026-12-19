@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -134,6 +135,36 @@ class GwLintRegressionTests(unittest.TestCase):
         )
         result = gw_lint.lint(text, make_args(checks="fmt", mode="release"))
         self.assertEqual(result["issues"], [])
+
+    def test_duplicate_adjacent_paragraph_reported(self):
+        body = "第一段内容。\n\n第一段内容。\n\n第二段内容。"
+        issues = gw_lint.rule_duplicate(body)
+        self.assertEqual([(i.id, i.level, i.line) for i in issues],
+                         [("DUP-001", "P2", 0)])
+
+    def test_banned_terms_load_and_report_by_level(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "banned.txt"
+            path.write_text("# 注释\n形式主义 禁用 力戒形式主义\n进一步 慎用 结合实际\n", encoding="utf-8")
+            terms = gw_lint.load_banned(path)
+            issues = gw_lint.rule_banned([(1, "杜绝形式主义。"), (2, "进一步细化措施。")], terms)
+        self.assertEqual([(i.id, i.level, i.line) for i in issues],
+                         [("BAN-001", "P1", 1), ("BAN-002", "P2", 2)])
+        self.assertEqual(issues[0].suggestion, "力戒形式主义")
+
+    def test_baseline_flags_volume_and_short_sentences(self):
+        baseline = {"source": "测试基线", "groups": {"通知": {"n": 20,
+                    "chars": {"p10": 1000, "p90": 2000},
+                    "sent_len": {"p10": 30, "p90": 50}}}}
+        short = gw_lint.rule_baseline(100, [(1, "短。")], baseline, "通知")
+        long = gw_lint.rule_baseline(5000, [(1, "短。")], baseline, "通知")
+        self.assertEqual([i.id for i in short], ["BSL-001"])
+        self.assertIn("明显短于", short[0].message)
+        self.assertEqual([i.id for i in long], ["BSL-001"])
+        self.assertIn("明显长于", long[0].message)
+        sentences = "这是一个用于测试基线均句长的短句子。" * 6
+        issue = gw_lint.rule_baseline(800, [(1, sentences)], baseline, "通知")
+        self.assertEqual([i.id for i in issue], ["BSL-002"])
 
 
 if __name__ == "__main__":
