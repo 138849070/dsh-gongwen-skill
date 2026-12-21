@@ -166,6 +166,27 @@ class GwLintRegressionTests(unittest.TestCase):
         issue = gw_lint.rule_baseline(800, [(1, sentences)], baseline, "通知")
         self.assertEqual([i.id for i in issue], ["BSL-002"])
 
+    def test_mask_placeholder_is_plh003(self):
+        lines = [(1, "请XX市按要求报送。")]
+        draft = gw_lint.rule_placeholder(lines, lines, "draft", "通知")[0]
+        release = gw_lint.rule_placeholder(lines, lines, "release", "通知")[0]
+        self.assertEqual([(i.id, i.level, i.line) for i in draft], [("PLH-003", "P2", 1)])
+        self.assertEqual([(i.id, i.level, i.line) for i in release], [("PLH-003", "P1", 1)])
+
+    def test_ai_self_disclosure_is_res002(self):
+        issues = gw_lint.rule_residue([(1, "本文由AI生成。")])
+        self.assertEqual([(i.id, i.level, i.line) for i in issues], [("RES-002", "P0", 1)])
+
+    def test_style_cliche_and_force_word_density(self):
+        cliche = gw_lint.rule_style([(1, "综上所述，此项工作十分重要。")], 100, "通知", None)
+        pattern = gw_lint.rule_style([(1, "此项工作不仅提升效率更是惠及群众。")], 100, "通知", None)
+        dense = gw_lint.rule_style([(1, "切实抓好落实。")], 100, "通知", None)
+        below_density = gw_lint.rule_style([(1, "切实抓好落实。")], 1000, "通知", None)
+        self.assertEqual([(i.id, i.level, i.line) for i in cliche], [("STY-001", "P2", 1)])
+        self.assertEqual([(i.id, i.level, i.line) for i in pattern], [("STY-001", "P2", 1)])
+        self.assertEqual([(i.id, i.level, i.line) for i in dense], [("STY-002", "P2", 0)])
+        self.assertEqual(below_density, [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
