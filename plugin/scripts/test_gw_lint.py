@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -186,6 +188,33 @@ class GwLintRegressionTests(unittest.TestCase):
         self.assertEqual([(i.id, i.level, i.line) for i in pattern], [("STY-001", "P2", 1)])
         self.assertEqual([(i.id, i.level, i.line) for i in dense], [("STY-002", "P2", 0)])
         self.assertEqual(below_density, [])
+
+    def test_cli_mode_release_and_exit_code_end_to_end(self):
+        script = Path(__file__).with_name("gw_lint.py")
+        with tempfile.TemporaryDirectory() as td:
+            sample = Path(td) / "sample.md"
+            sample.write_text("关于检查的通知\n\n请XX市按要求报送。", encoding="utf-8")
+            results = {}
+            for mode in ("draft", "release"):
+                run = subprocess.run(
+                    [sys.executable, str(script), str(sample), "--checks", "plh",
+                     "--mode", mode, "--json"],
+                    capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 0, run.stderr)
+                data = json.loads(run.stdout)
+                results[mode] = (data["summary"],
+                                 [(i["id"], i["level"], i["line"]) for i in data["issues"]])
+            self.assertEqual(results["draft"], ({"P0": 0, "P1": 0, "P2": 1},
+                                                  [("PLH-003", "P2", 3)]))
+            self.assertEqual(results["release"], ({"P0": 0, "P1": 1, "P2": 0},
+                                                    [("PLH-003", "P1", 3)]))
+
+            sample.write_text("关于检查的通知\n\n身份证号：110101199001011234", encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(script), str(sample), "--checks", "prv", "--json"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 1, run.stderr)
+            self.assertEqual(json.loads(run.stdout)["summary"], {"P0": 1, "P1": 0, "P2": 0})
 
 
 if __name__ == "__main__":
