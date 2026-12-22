@@ -216,6 +216,43 @@ class GwLintRegressionTests(unittest.TestCase):
             self.assertEqual(run.returncode, 1, run.stderr)
             self.assertEqual(json.loads(run.stdout)["summary"], {"P0": 1, "P1": 0, "P2": 0})
 
+    def test_cli_json_output_contract(self):
+        script = Path(__file__).with_name("gw_lint.py")
+        with tempfile.TemporaryDirectory() as td:
+            sample = Path(td) / "sample.md"
+            sample.write_text("关于检查的通知\n\n请XX市按要求报送。", encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(script), str(sample), "--checks", "plh", "--json"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            data = json.loads(run.stdout)
+            self.assertEqual(set(data), {"file", "mode", "doc_type", "doc_type_source", "chars",
+                                         "summary", "markers", "issues", "notes",
+                                         "baseline_used", "engine_version"})
+            self.assertEqual(data["file"], str(sample))
+            self.assertEqual(data["mode"], "draft")
+            self.assertEqual(data["doc_type"], "通知")
+            self.assertEqual(data["doc_type_source"], "标题推断")
+            self.assertEqual(data["chars"], 17)
+            self.assertEqual(set(data["summary"]), {"P0", "P1", "P2"})
+            self.assertEqual(data["markers"], {"待补": 0, "待核实": 0})
+            self.assertEqual(set(data["issues"][0]), {"id", "level", "check", "line",
+                                                        "message", "sample", "suggestion"})
+            self.assertEqual(data["notes"], ["文书类型：通知（标题推断）；正文约 17 字"])
+            self.assertFalse(data["baseline_used"])
+            self.assertEqual(data["engine_version"], gw_lint.VERSION)
+
+            sample.write_text("关于检查的通知\n\n请按要求报送材料。", encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, str(script), str(sample), "--checks", "plh", "--json"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            data = json.loads(run.stdout)
+            self.assertEqual(data["summary"], {"P0": 0, "P1": 0, "P2": 0})
+            self.assertEqual(data["issues"], [])
+            self.assertEqual(len(data["notes"]), 2)
+            self.assertTrue(data["notes"][1].startswith("未发现问题"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
