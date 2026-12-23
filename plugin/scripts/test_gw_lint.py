@@ -253,6 +253,22 @@ class GwLintRegressionTests(unittest.TestCase):
             self.assertEqual(len(data["notes"]), 2)
             self.assertTrue(data["notes"][1].startswith("未发现问题"))
 
+    def test_render_text_output_golden(self):
+        text = "关于检查的通知\n\n请XX市按要求报送。"
+        result = gw_lint.lint(text, make_args(checks="plh"))
+        result["baseline_used"] = True
+        result["issues"][0]["basis"] = "测试依据"
+        expected = "\n".join([
+            "机检结果：sample.md（文种：通知，标题推断；mode=draft；正文约 17 字）",
+            "P0 0 处｜P1 0 处｜P2 1 处｜待补 0、待核实 0",
+            "基线对照：已启用（build_index.py --baseline 生成，源自本单位蒸馏库）",
+            "[P2] L3 PLH-003 plh：匿名单位/掩码占位（XX市、0XX- 等），定稿态不允许｜XX市",
+            "    建议：替换为真实名称或删除该句",
+            "    依据：测试依据",
+            "提示：文书类型：通知（标题推断）；正文约 17 字",
+        ])
+        self.assertEqual(gw_lint.render(result), expected)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
