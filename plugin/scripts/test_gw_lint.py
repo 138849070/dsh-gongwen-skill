@@ -269,6 +269,43 @@ class GwLintRegressionTests(unittest.TestCase):
         ])
         self.assertEqual(gw_lint.render(result), expected)
 
+    def test_cli_baseline_end_to_end(self):
+        script = Path(__file__).with_name("gw_lint.py")
+        baseline = {"source": "测试基线", "groups": {"通知": {"n": 20,
+                    "chars": {"p10": 1000, "p90": 2000},
+                    "sent_len": {"p10": 30, "p90": 50}}}}
+        with tempfile.TemporaryDirectory() as td:
+            bpath = Path(td) / "baseline.json"
+            bpath.write_text(json.dumps(baseline, ensure_ascii=False), encoding="utf-8")
+            sample = Path(td) / "sample.md"
+            sample.write_text("关于检查的通知\n\n请报送材料。", encoding="utf-8")
+            args = [sys.executable, str(script), str(sample), "--checks", "bsl",
+                    "--baseline", str(bpath)]
+            run = subprocess.run(args + ["--json"], capture_output=True, text=True,
+                                 encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            data = json.loads(run.stdout)
+            self.assertTrue(data["baseline_used"])
+            self.assertEqual([i["id"] for i in data["issues"]], ["BSL-001"])
+            self.assertIn("明显短于", data["issues"][0]["message"])
+
+            sample.write_text("关于检查的通知\n\n" +
+                              "这是一个用于测试基线均句长的短句子。" * 40,
+                              encoding="utf-8")
+            run = subprocess.run(args + ["--json"], capture_output=True, text=True,
+                                 encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            data = json.loads(run.stdout)
+            self.assertTrue(data["baseline_used"])
+            self.assertEqual(data["chars"], 727)
+            self.assertEqual([i["id"] for i in data["issues"]], ["BSL-002"])
+            self.assertIn("均句长 17.0 字", data["issues"][0]["message"])
+
+            text_run = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(text_run.returncode, 0, text_run.stderr)
+            self.assertIn("基线对照：已启用", text_run.stdout)
+            self.assertIn("BSL-002", text_run.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
