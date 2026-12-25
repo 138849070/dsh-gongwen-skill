@@ -306,6 +306,34 @@ class GwLintRegressionTests(unittest.TestCase):
             self.assertIn("基线对照：已启用", text_run.stdout)
             self.assertIn("BSL-002", text_run.stdout)
 
+    def test_cli_banned_end_to_end(self):
+        script = Path(__file__).with_name("gw_lint.py")
+        with tempfile.TemporaryDirectory() as td:
+            bpath = Path(td) / "banned.txt"
+            bpath.write_text("# 注释\n形式主义 禁用 力戒形式主义\n进一步 慎用 结合实际\n",
+                             encoding="utf-8")
+            sample = Path(td) / "sample.md"
+            sample.write_text("关于检查的通知\n\n杜绝形式主义。\n进一步细化措施。",
+                              encoding="utf-8")
+            args = [sys.executable, str(script), str(sample), "--checks", "ban",
+                    "--banned", str(bpath)]
+            run = subprocess.run(args + ["--json"], capture_output=True, text=True,
+                                 encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stderr)
+            data = json.loads(run.stdout)
+            self.assertEqual(data["summary"], {"P0": 0, "P1": 1, "P2": 1})
+            self.assertEqual([(i["id"], i["level"], i["line"]) for i in data["issues"]],
+                             [("BAN-001", "P1", 3), ("BAN-002", "P2", 4)])
+            self.assertEqual(data["issues"][0]["suggestion"], "力戒形式主义")
+            self.assertEqual(data["issues"][1]["suggestion"], "结合实际")
+            self.assertEqual(data["issues"][0]["basis"], "本单位禁用词表")
+
+            text_run = subprocess.run(args, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(text_run.returncode, 0, text_run.stderr)
+            self.assertIn("BAN-001", text_run.stdout)
+            self.assertIn("BAN-002", text_run.stdout)
+            self.assertIn("建议：力戒形式主义", text_run.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
