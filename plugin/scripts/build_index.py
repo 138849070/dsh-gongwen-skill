@@ -3,12 +3,12 @@
 """为蒸馏库每个文种目录生成 _目录.md，并可选产出语料基线 baseline.json。
 
 一、目录索引（默认行为）
-  python build_index.py --root "<WORKSPACE>\\蒸馏库"
+  python build_index.py --root <蒸馏库根目录>
   列出四件套（风格卡/结构模板/句式库/高频词表）的章节与行号，
   供模型按需定点读取，不整篇加载。
 
 二、语料基线（--baseline）
-  python build_index.py --root "<WORKSPACE>\\蒸馏库" --baseline baseline.json
+  python build_index.py --root <蒸馏库根目录> --baseline baseline.json
   从蒸馏库语料统计每个文种的篇幅、均句长、强制词密度分布，生成基线文件，
   供 gw_lint.py --baseline 做 BSL/STY 检查时对照。
 
@@ -40,7 +40,9 @@ import re
 import sys
 
 FILES = ["风格卡.md", "结构模板.md", "句式库.md", "高频词表.md"]
-HEAD_RE = re.compile(r"^(#{2,3})\s+(.*)$")
+# 三级标题都收：# 切“附N”“子类X…”区块，## 切小节，### 是子类条目。
+# 旧版只收 ##/###，导致 # 区块边界不参与切块，小节行号越界失真。
+HEAD_RE = re.compile(r"^(#{1,3})\s+(.*)$")
 
 # 与 gw_lint.py 保持同一词表，改一处必须同步另一处
 FORCE_WORDS = re.compile("切实|确保|抓好|坚决|大力|着力|扎实|牢牢")
@@ -55,11 +57,15 @@ def workspace_root() -> str:
     cwd = os.getcwd()
     if os.path.isdir(os.path.join(cwd, "蒸馏库")):
         return cwd
-    return os.path.join(os.path.expanduser("~"), "Documents", "公文写作")
+    return os.path.join(os.path.expanduser("~"), "Documents", "gw-workspace")
 
 
 def scan(path):
-    """返回 [(level, title, start_line, end_line)]，行号从 1 开始，及总行数。"""
+    """返回 [(level, title, start_line, end_line)]，行号从 1 开始，及总行数。
+
+    收录 # / ## / ### 三级：四件套用 # 切“附N”“子类X…”区块，用 ## 切区块内小节。
+    只收 ## 和 ### 时 # 不参与切块，区块边界错位、小节被合并，索引行号对不上原文。
+    """
     lines = io.open(path, encoding="utf-8", errors="replace").read().splitlines()
     total = len(lines)
     heads = []
@@ -309,7 +315,7 @@ def build(root):
             out.append("| 行号 | 层级 | 章节 |")
             out.append("|---:|---:|---|")
             for level, title, start, end in heads:
-                indent = "└ " if level == 3 else ""
+                indent = "└ " if level in (2, 3) else ""
                 out.append(f"| {start}–{end} | h{level} | {indent}{title} |")
             out.append("")
 
